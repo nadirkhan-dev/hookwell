@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+/* Self-hosted fonts — no CDN, no runtime network calls (docs/DECISIONS.md D5). */
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Palette: cool "ink and paper". Hookwell watches wire traffic, so the surface
+ * is instrument-panel dark by default with a single amber signal accent —
+ * the colour of a lamp that lights when something arrives. Method colours are
+ * deliberately desaturated so a wall of chips stays readable.
+ */
+@theme {
+  --color-ink-950: #0b0e14;
+  --color-ink-900: #0f1219;
+  --color-ink-850: #141824;
+  --color-ink-800: #1a1f2e;
+  --color-ink-700: #232a3c;
+  --color-ink-600: #333c52;
+  --color-ink-400: #6b7690;
+  --color-ink-300: #8f99b0;
+
+  --color-paper-50: #ffffff;
+  --color-paper-100: #f5f7fa;
+  --color-paper-200: #e8ecf3;
+  --color-paper-300: #d5dbe6;
+
+  --color-signal-400: #ffbe63;
+  --color-signal-500: #f2a03d;
+  --color-signal-600: #d9821c;
+
+  --color-verdant-500: #2bb8a3;
+  --color-verdant-600: #1f9084;
+  --color-rose-signal: #e5647d;
+  --color-violet-signal: #9b7ff0;
+  --color-azure-signal: #56a8f5;
+
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Semantic surface variables so components never branch on theme. */
+@layer base {
+  :root {
+    --surface-base: var(--color-paper-100);
+    --surface-panel: var(--color-paper-50);
+    --surface-raised: var(--color-paper-100);
+    --surface-sunken: var(--color-paper-200);
+    --line: var(--color-paper-300);
+    --line-soft: var(--color-paper-200);
+    --text-strong: #12151f;
+    --text-body: #38415a;
+    --text-muted: #6b7690;
+    --focus-ring: var(--color-signal-600);
+  }
+
+  .dark {
+    --surface-base: var(--color-ink-900);
+    --surface-panel: var(--color-ink-850);
+    --surface-raised: var(--color-ink-800);
+    --surface-sunken: var(--color-ink-950);
+    --line: var(--color-ink-700);
+    --line-soft: var(--color-ink-800);
+    --text-strong: #eef1f7;
+    --text-body: #b9c1d4;
+    --text-muted: var(--color-ink-400);
+    --focus-ring: var(--color-signal-400);
+  }
+
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--surface-base);
+    color: var(--text-body);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--text-strong);
+    letter-spacing: -0.02em;
+  }
+
+  /* One visible, high-contrast focus treatment everywhere — keyboard users
+     should never have to hunt for the caret. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  ::selection {
+    background: var(--color-signal-500);
+    color: #12151f;
+  }
+}
+
+@layer utilities {
+  .surface-panel {
+    background-color: var(--surface-panel);
+  }
+  .surface-raised {
+    background-color: var(--surface-raised);
+  }
+  .surface-sunken {
+    background-color: var(--surface-sunken);
+  }
+  .text-strong {
+    color: var(--text-strong);
+  }
+  .text-body {
+    color: var(--text-body);
+  }
+  .text-muted {
+    color: var(--text-muted);
+  }
+  .border-line {
+    border-color: var(--line);
+  }
+  .border-line-soft {
+    border-color: var(--line-soft);
+  }
+
+  /* The signature element: captured traffic renders as a recorder tape — a
+     hairline rail down the left with a tick per request. */
+  .tape-rail::before {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--line) 8%,
+      var(--line) 92%,
+      transparent
+    );
+  }
+
+  .tape-tick::before {
+    content: "";
+    position: absolute;
+    left: -0.55rem;
+    top: 1.15rem;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--surface-panel);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .tape-tick[data-fresh="true"]::before {
+    background: var(--color-signal-500);
+    box-shadow: 0 0 0 1px var(--color-signal-500);
+  }
+
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+}
+
+/* Motion is used sparingly: an arrival flash and a live-indicator pulse. */
+@keyframes hookwell-arrive {
+  from {
+    background-color: color-mix(in srgb, var(--color-signal-500) 22%, transparent);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes hookwell-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes hookwell-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+
+.animate-arrive {
+  animation: hookwell-arrive 1.4s ease-out forwards;
+}
+
+.animate-pulse-dot {
+  animation: hookwell-pulse 1.8s ease-in-out infinite;
+}
+
+.animate-sweep {
+  animation: hookwell-sweep 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+coverage
+data
+package-lock.json
+public/fonts
+playwright-report
+test-results
+CHANGELOG.md

@@ -1,0 +1,15 @@
+# Default owners for everything in the repository.
+*                       @hookwell/maintainers
+
+# Security-sensitive areas need a review from the security group.
+/lib/ssrf.ts            @hookwell/maintainers @hookwell/security
+/lib/session.ts         @hookwell/maintainers @hookwell/security
+/lib/auth.ts            @hookwell/maintainers @hookwell/security
+/middleware.ts          @hookwell/maintainers @hookwell/security
+/docs/SECURITY.md       @hookwell/maintainers @hookwell/security
+/SECURITY.md            @hookwell/maintainers @hookwell/security
+
+# Release and supply-chain surfaces.
+/.github/workflows/     @hookwell/maintainers
+/Dockerfile             @hookwell/maintainers
+/package.json           @hookwell/maintainers

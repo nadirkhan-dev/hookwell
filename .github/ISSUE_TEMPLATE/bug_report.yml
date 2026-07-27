@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in Hookwell does not work the way it should
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please do not paste real
+        captured payloads — they usually contain signing secrets and personal
+        data. Redact anything sensitive first.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you expect, and what did you get instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      placeholder: |
+        1. Create an endpoint named "…"
+        2. Send: curl -X POST http://localhost:3000/h/… -d '…'
+        3. Open the request in the dashboard
+        4. Observe …
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How are you running Hookwell?
+      options:
+        - Docker Compose
+        - Docker (plain)
+        - npm run dev
+        - npm run build && npm start
+        - Something else (describe below)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The image tag, release tag, or commit SHA.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server logs
+      description: Relevant lines from the container or terminal. These are automatically formatted as code.
+      render: shell

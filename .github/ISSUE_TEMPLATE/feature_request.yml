@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest something Hookwell should be able to do
+labels: ["enhancement", "needs triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation you hit, not the solution you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like Hookwell to do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What are you doing instead today?
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      description: See the roadmap in the README before filing.
+      options:
+        - label: I have checked this is not already on the roadmap or an explicit non-goal

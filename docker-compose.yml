@@ -1,0 +1,55 @@
+services:
+  hookwell:
+    build: .
+    image: hookwell:2.0.0
+    container_name: hookwell
+    restart: unless-stopped
+    ports:
+      - "${HOOKWELL_PORT:-3000}:3000"
+    environment:
+      # Required. Generate one with: openssl rand -hex 24
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?ADMIN_TOKEN must be set — run "openssl rand -hex 24"}
+      HOOKWELL_DB_PATH: /data/hookwell.db
+      MAX_REQUESTS_PER_ENDPOINT: ${MAX_REQUESTS_PER_ENDPOINT:-500}
+      MAX_BODY_BYTES: ${MAX_BODY_BYTES:-1048576}
+      CAPTURE_RATE_LIMIT: ${CAPTURE_RATE_LIMIT:-120}
+      # Default "true" so Hookwell can deliver to services on your own network.
+      # Set "false" on any shared or internet-exposed instance to block
+      # loopback, RFC1918, link-local and cloud-metadata targets.
+      FORWARD_ALLOW_PRIVATE: ${FORWARD_ALLOW_PRIVATE:-true}
+
+      # ── Multi-tenant settings ──────────────────────────────────────────
+      BOOTSTRAP_EMAIL: ${BOOTSTRAP_EMAIL:-admin@localhost}
+      # Off by default: a self-hosted instance should not be a public signup
+      # form. The first account and invited people get through regardless.
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-false}
+      APP_URL: ${APP_URL:-}
+      # Optional SMTP for invitations, password resets, and email alerts.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-hookwell@localhost}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+    volumes:
+      - hookwell-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    # ── Hardening profile ────────────────────────────────────────────────────
+    # Sensible on any instance others can reach. The container writes only to
+    # /data, so the root filesystem can be read-only.
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  hookwell-data:
